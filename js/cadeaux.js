@@ -76,9 +76,12 @@ window.srCadeauAjuster = function (res) {
   try {
     if (!actif() || !res) return null;
     var m = cadeauMemorise(); if (!m || !(m.deduit > 0)) return null;
-    var frais = m.type === "LIVRAISON_OFFERTE" ? Math.max(0, res.fraisLivraison - m.deduit) : res.fraisLivraison;
-    var total = Math.max(0, res.sousTotal + res.fraisLivraison - m.deduit);
-    return Object.assign({}, res, { fraisLivraison: frais, totalFinal: total, cadeau: m });
+    var ded = Number(m.deduit) || 0;
+    if (m.type === "LIVRAISON_OFFERTE") ded = Math.min(ded, Math.max(0, Number(res.fraisLivraison) || 0));   // jamais plus que les frais réels du moment
+    if (!(ded > 0)) return null;
+    var frais = m.type === "LIVRAISON_OFFERTE" ? Math.max(0, res.fraisLivraison - ded) : res.fraisLivraison;
+    var total = Math.max(0, res.sousTotal + res.fraisLivraison - ded);
+    return Object.assign({}, res, { fraisLivraison: frais, totalFinal: total, cadeau: Object.assign({}, m, { deduit: ded }) });
   } catch (e) { return null; }
 };
 /* Accroche 2 : afficherPanier (panier avant la commande) */
